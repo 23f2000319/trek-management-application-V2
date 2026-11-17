@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.home-bg{
+    min-height: 80vh;
+    background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+</style>
+
+<div class="home-bg">
+
+    <div class="card shadow-lg p-5 text-center"
+         style="width:700px;
+            background:rgba(255,255,255,0.9);
+            border-radius:15px;">
+
+        <h1 class="display-4 mb-4">Trekking Management System</h1>
+
+        <p class="lead mb-5">Your Next Epic View Starts Here.</p>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="/login" class="btn btn-primary btn-lg">
+                Login
+            </a>
+
+            <a href="/register" class="btn btn-success btn-lg">
+                Register
+            </a>
+        
+            <a href="/admin-login" class="btn btn-dark btn-lg" style="width:180px;">
+                Admin Login
+            </a>
+        </div>    
+    </div>
+</div>
+
+{% endblock %}
+
+
+
+
+
+
+

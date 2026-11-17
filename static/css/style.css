@@ -1,0 +1,33 @@
+body {
+    background-color: #f5f7fa;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #1b4332;
+    font-weight: bold;
+}
+
+h2 {
+    color: #2d6a4f;
+}
+
+.navbar-brand {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.container {
+    margin-top: 30px;
+}
+
+.card {
+    padding: 20px;
+    margin: 15px;
+    border-radius: 10px;
+}
+
+button {
+    margin-top: 10px;
+}
+

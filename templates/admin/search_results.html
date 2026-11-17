@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Search Results</h1>
+
+{% if results %}
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Details</th>
+    </tr>
+
+    {% for item in results %}
+
+    <tr>
+
+        <td>{{ item.id }}</td>
+
+        {% if search_type == "trek" %}
+
+            <td>{{ item.name }}</td>
+            <td>{{ item.location }}</td>
+
+        {% else %}
+
+            <td>{{ item.name }}</td>
+            <td>{{ item.email }}</td>
+
+        {% endif %}
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<p>No matching records found.</p>
+
+{% endif %}
+
+<br>
+
+<a href="/admin/dashboard">
+    Back to Dashboard
+</a>
+
+{% endblock %}

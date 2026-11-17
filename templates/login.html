@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Login</h2>
+
+{% if error %}
+    <p style="color:red;">
+        {{ error }}
+    </p>
+{% endif %}
+
+<form method="POST">
+
+    <label>Email</label>
+    <input
+        type="email"
+        name="email"
+        class="form-control"
+        required>
+    <br>
+
+    <label>Password</label>
+
+    <div class="input-group">
+        <input
+            type="password"
+            class="form-control"
+            name="password"
+            id="loginPassword"
+            required>
+
+        <button
+            class="btn btn-outline-secondary"
+            type="button"
+            onclick="toggleLoginPassword()"
+        >
+            <i class="bi bi-eye"></i>
+        </button>
+
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+    <br><br>
+
+    <a href="/" class="btn btn-secondary">Back</a>
+
+</form>
+
+<script>
+function toggleLoginPassword() {
+
+    let password =
+        document.getElementById("loginPassword");
+
+    if(password.type === "password"){
+        password.type = "text";
+    }
+    else{
+        password.type = "password";
+    }
+}
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<h3>Welcome {{ session["name"] }}!</h3>
+
+<hr>
+
+<h2>Search</h2>
+
+<form method="GET" action="/admin/search">
+
+    <select name="type">
+
+        <option value="user">User</option>
+        <option value="staff">Staff</option>
+        <option value="trek">Trek</option>
+
+    </select>
+
+    <input type="text"
+           name="keyword"
+           placeholder="Enter Name or ID"
+           required>
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<h3>Total Users: {{ total_users }}</h3>
+<h3>Total Treks: {{ total_treks }}</h3>
+
+<hr>
+<div style="display:flex; gap:30px; align-items:flex-start;">
+
+    <div style="width:30%;">
+
+        <h2>Add Trek</h2>
+
+        <form method="POST" action="/admin/add-trek">
+
+            <input type="text" name="name" placeholder="Trek Name" required>
+            <br><br>
+
+            <input type="text" name="location" placeholder="Location" required>
+            <br><br>
+
+            <label>Difficulty:</label>
+            <br><br>
+
+            <input type="radio" class="btn-check" name="difficulty" id="easy" value="Easy" required autocomplete="off">
+            <label class="btn btn-outline-primary" for="easy">Easy</label>
+
+            <input type="radio" class="btn-check" name="difficulty" id="medium" value="Medium" autocomplete="off">
+            <label class="btn btn-outline-primary" for="medium">Medium</label>
+
+            <input type="radio" class="btn-check" name="difficulty" id="hard" value="Hard" autocomplete="off">
+            <label class="btn btn-outline-primary" for="hard">Hard</label>
+
+            <br><br>
+
+            <input type="number" name="duration" placeholder="Duration (days)" required>
+            <br><br>
+
+            <input type="number" name="slots" placeholder="Available Slots" required>
+            <br><br>
+
+            <label>Start Date</label>
+            <br>
+
+            <input type="date" name="start_date" required>
+
+            <br><br>
+
+            <label>End Date</label>
+            <br>
+
+            <input type="date" name="end_date" required>
+
+            <br><br>
+
+            <button type="submit">Add Trek</button>
+
+        </form>
+    </div>
+
+    <hr>
+
+    <div style="width:70%;">
+
+        <h2>All Treks</h2>
+
+        {% if treks %}
+
+        <div style="max-height:500px; overflow-y:auto; border:1px solid #ccc;">
+        <table border="1" cellpadding="10" width="100%">
+
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Duration</th>
+                <th>Slots</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Status</th>
+                <th>Assigned Staff</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for trek in treks %}
+            <tr>
+
+                <td>
+                    <a href="/admin/trek-details/{{ trek.id }}">
+                        {{ trek.id }}
+                    </a>
+                </td>
+                <td>{{ trek.name }}</td>
+                <td>{{ trek.location }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.duration }}</td>
+                <td>{{ trek.available_slots }}</td>
+                <td>{{ trek.start_date }}</td>
+                <td>{{ trek.end_date }}</td>
+                <td>{{ trek.status }}</td>
+                <td>
+                    {% if trek.staff_id %}
+                        Staff ID: {{ trek.staff_id }}
+                    {% else %}
+                        Not Assigned
+                    {% endif %}
+                </td>
+                <td>
+
+                    <form action="/admin/assign-staff/{{ trek.id }}" method="POST">
+
+                        <select name="staff_id">
+
+                            {% for staff in staff_members %}
+
+                                <option value="{{ staff.id }}">
+                                    {{ staff.name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit">
+                            Assign
+                        </button>
+
+                    </form>
+
+                    <br>
+                    
+                    <a href="/admin/edit-trek/{{ trek.id }}">
+                        Edit
+                    </a>
+                    <br></br>
+                    <a href="/admin/delete-trek/{{ trek.id }}">
+                        Delete Trek
+                    </a>
+
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </table>
+        </div>
+    </div>
+</div>
+
+{% else %}
+
+<p>No treks added yet.</p>
+
+{% endif %}
+
+</div>
+
+<hr>
+
+<div style="border:1px solid #ccc; padding:15px; margin-bottom:20px;">
+
+<h2>Pending Staff Approval</h2>
+
+{% if pending_staff %}
+
+    {% for staff in pending_staff %}
+
+        <p>
+            {{ staff.id }} -
+            {{ staff.name }} -
+            {{ staff.email }}
+
+            <a href="/admin/approve-staff/{{ staff.id }}">
+                Approve
+            </a>
+
+            <a href="/admin/blacklist-staff/{{ staff.id }}">
+                Blacklist
+            </a>
+
+        </p>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No pending staff approvals.</p>
+
+{% endif %}
+
+<hr>
+
+<h2>Approved Staff</h2>
+
+{% if approved_staff %}
+
+    {% for staff in approved_staff %}
+
+        <p>
+            Staff ID: {{ staff.id }}
+            |
+            {{ staff.name }}
+            |
+            {{ staff.email }}
+            |
+            Status: {{ staff.status }}
+
+            {% if staff.status == "active" %}
+
+                <a href="/admin/blacklist-staff/{{ staff.id }}">
+                    Blacklist
+                </a>
+
+            {% else %}
+
+                <a href="/admin/activate-staff/{{ staff.id }}">
+                    Activate
+                </a>
+
+            {% endif %}
+        </p>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No approved staff available.</p>
+
+{% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Staff Dashboard</h2>
+
+<h3>Welcome {{ session["name"] }}!</h3>
+
+<h2>Assigned Treks</h2>
+
+{% if treks %}
+<div style="max-height:500px; overflow-y:auto; border:1px solid #ccc;">
+
+    <table class="table">
+        <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Duration</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Available Slots</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for trek in treks %}
+        <tr>
+            <td>
+                <a href="/staff/trek-details/{{ trek.id }}">
+                    {{ trek.id }}
+                </a>
+            </td>
+            <td>{{ trek.name }}</td>
+            <td>{{ trek.location }}</td>
+            <td>{{ trek.difficulty }}</td>
+            <td>{{ trek.duration }}</td>
+            <td>{{ trek.start_date }}</td>
+            <td>{{ trek.end_date }}</td>
+            <td>{{ trek.available_slots }}</td>
+            <td>{{ trek.status }}</td>
+            <td>
+                <a href="/staff/update-slots/{{ trek.id }}">
+                    Update Slots
+                </a>
+
+                <a href="/staff/cancel-trek/{{ trek.id }}">
+                    Cancel Trek
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+</div>
+{% else %}
+
+    <p>No treks assigned yet.</p>
+
+{% endif %}
+</div>
+
+{% endblock %}
