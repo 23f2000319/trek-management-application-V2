@@ -17,9 +17,7 @@
 5. In a second terminal start the worker: `celery -A app.celery worker --loglevel=info`
 6. In a third terminal start the scheduler: `celery -A app.celery beat --loglevel=info`
 
-The SQLite database is created automatically on first run. A single admin is provisioned automatically:
-- Email: `admin@trekmate.com`
-- Password: `Admin123`
+The SQLite database is created automatically on first run. A single admin is provisioned automatically
 
 Set `ADMIN_PASSWORD` before the first run to choose a different initial admin password. Change `SECRET_KEY` before deployment.
 
@@ -42,10 +40,3 @@ Scheduled jobs log an email preview to the Flask console when SMTP is not config
 - `GET /user/export-status/<task_id>` – poll export state
 - `GET /health` – application and Redis status
 - `GET /admin/reports` – admin-only activity statistics
-
-## Notes
-Redis and Celery must be running for background jobs and the CSV export. The regular Flask pages continue to load without Redis, but the async export will display a helpful message if the worker/broker is unavailable. The daily reminder task selects treks starting tomorrow. The monthly report summarizes the previous calendar month.
-
-The original `Trekking_Management_Project_Report.pdf` from Version 1 is retained as a reference; update the submitted project report with the Version 2 architecture, ER diagram, endpoints, and AI/LLM declaration before final submission.
-
-To preserve the existing visual design, the current Jinja-rendered screens are retained and Vue 3 is used for the new interactive CSV-export workflow. If your evaluator requires every screen to be a Vue-rendered SPA, that would need a separate full frontend migration.
