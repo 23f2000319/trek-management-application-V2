@@ -12,6 +12,7 @@
         <th>ID</th>
         <th>Name</th>
         <th>Details</th>
+        {% if search_type == "user" %}<th>Status / Action</th>{% endif %}
     </tr>
 
     {% for item in results %}
@@ -29,6 +30,16 @@
 
             <td>{{ item.name }}</td>
             <td>{{ item.email }}</td>
+            {% if search_type == "user" %}
+            <td>
+                {{ item.status }}
+                {% if item.status|lower == "active" %}
+                <form method="POST" action="/admin/user-status/{{ item.id }}/deactivate"><button class="btn btn-sm btn-warning">Deactivate</button></form>
+                {% else %}
+                <form method="POST" action="/admin/user-status/{{ item.id }}/activate"><button class="btn btn-sm btn-success">Activate</button></form>
+                {% endif %}
+            </td>
+            {% endif %}
 
         {% endif %}
 

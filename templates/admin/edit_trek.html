@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -20,10 +21,26 @@
 
     <br><br>
 
-    <input type="text"
-           name="difficulty"
-           value="{{ trek.difficulty }}"
-           required>
+    <label>Difficulty:</label>
+    <br><br>
+
+    <input type="radio" class="btn-check" name="difficulty"
+           id="easy" value="Easy"
+           {% if trek.difficulty == "Easy" %}checked{% endif %}
+           required autocomplete="off">
+    <label class="btn btn-outline-primary" for="easy">Easy</label>
+
+    <input type="radio" class="btn-check" name="difficulty"
+           id="medium" value="Medium"
+           {% if trek.difficulty == "Medium" %}checked{% endif %}
+           autocomplete="off">
+    <label class="btn btn-outline-primary" for="medium">Medium</label>
+
+    <input type="radio" class="btn-check" name="difficulty"
+           id="hard" value="Hard"
+           {% if trek.difficulty == "Hard" %}checked{% endif %}
+           autocomplete="off">
+    <label class="btn btn-outline-primary" for="hard">Hard</label>
 
     <br><br>
 
@@ -38,6 +55,12 @@
            name="slots"
            value="{{ trek.available_slots }}"
            required>
+
+    <br><br>
+
+    <textarea class="form-control"
+              name="instructions"
+              placeholder="Trek instructions">{{ trek.instructions or "" }}</textarea>
 
     <br><br>
 

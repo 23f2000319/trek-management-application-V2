@@ -6,6 +6,15 @@
 
 <h3>Welcome {{ session["name"] }}!</h3>
 
+<details class="mb-3">
+    <summary>Update Profile</summary>
+    <form method="POST" action="/user/profile" class="row g-2 mt-2">
+        <div class="col-md-4"><input class="form-control" name="name" value="{{ session['name'] }}" required></div>
+        <div class="col-md-4"><input class="form-control" type="email" name="email" value="{{ session.get('email','') }}" placeholder="Email address" required></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary" type="submit">Save Profile</button></div>
+    </form>
+</details>
+
 <h2>Available Treks:</h2>
 
 <form method="GET">
@@ -21,7 +30,10 @@
 
     <br>
 
-    <select name="difficulty" class="form-control">
+    <input type="text" name="location" class="form-control mt-2" placeholder="Filter by location" value="{{ request.args.get('location','') }}">
+    <input type="number" name="duration" min="1" class="form-control mt-2" placeholder="Maximum duration (days)" value="{{ request.args.get('duration','') }}">
+
+    <select name="difficulty" class="form-control mt-2">
 
         <option value="">All Difficulties</option>
 
@@ -33,12 +45,12 @@
             Easy
         </option>
 
-        <option value="Medium"
-            {% if request.args.get('difficulty') == 'Medium' %}
+        <option value="Moderate"
+            {% if request.args.get('difficulty') == 'Moderate' %}
                 selected
             {% endif %}
         >
-            Medium
+            Moderate
         </option>
 
         <option value="Hard"
@@ -86,6 +98,7 @@
         <th>Start Date</th>
         <th>End Date</th>
         <th>Slots Left</th>
+        <th>Instructions</th>
         <th>Action</th>
     </tr>
 
@@ -98,10 +111,9 @@
         <td>{{ trek.start_date }}</td>
         <td>{{ trek.end_date }}</td>
         <td>{{ trek.available_slots }}</td>
+        <td>{{ trek.instructions or "See trek staff for details" }}</td>
 
         <td>
-            <td>
-
                 {% if trek.status != "Open" %}
 
                     <span class="text-danger">
@@ -122,15 +134,20 @@
                     </a>
 
                 {% endif %}
-
             </td>
-        </td>
     </tr>
     {% endfor %}
 </table>
 </div>
 
 <hr>
+
+<div id="booking-export" class="my-3">
+    <button class="btn btn-outline-success" @click="startExport" :disabled="working">
+        [[ working ? 'Preparing CSV...' : 'Export Booking History (CSV)' ]]
+    </button>
+    <span class="ms-2 text-muted">[[ message ]]</span>
+</div>
 
 <h2>My Bookings</h2>
 
@@ -181,7 +198,8 @@
         <th>Booked For</th>
         <th>Age</th>
         <th>Gender</th>
-        <th>Status</th>
+        <th>Booking Status</th>
+        <th>Trek Status</th>
         <th>Action</th>
     </tr>
 
@@ -198,11 +216,12 @@
         <td>{{ booking.participant_age }}</td>
         <td>{{ booking.participant_gender }}</td>
         <td>{{ booking.status }}</td>
+        <td>{{ booking.trek.status }}</td>
         <td>
             {% if booking.status == "Booked" %}
-                <a href="/user/cancel-booking/{{ booking.id }}">
-                    Cancel Booking
-                </a>
+                <form method="POST" action="/user/cancel-booking/{{ booking.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Booking</button>
+                </form>
             {% elif booking.status == "Cancelled" %}
 
                 Cancelled by You
@@ -226,4 +245,51 @@
 
 {% endif %}
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+const exportApp = Vue.createApp({
+    delimiters: ["[[", "]]"],
+    data() { return { working: false, message: "", taskId: null }; },
+    methods: {
+        async startExport() {
+            this.working = true;
+            this.message = "Queueing your export...";
+            try {
+                const response = await fetch("/user/export-history", {method: "POST"});
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Could not start export.");
+                this.taskId = data.task_id;
+                this.message = "Export queued. This page will update when it is ready.";
+                this.checkStatus();
+            } catch (error) {
+                this.working = false;
+                this.message = error.message;
+            }
+        },
+        async checkStatus() {
+            if (!this.taskId) return;
+            try {
+                const response = await fetch("/user/export-status/" + this.taskId);
+                const data = await response.json();
+                if (data.state === "done") {
+                    this.working = false;
+                    this.message = "Your CSV is ready.";
+                    window.location.href = data.download_url;
+                } else if (data.state === "failed") {
+                    this.working = false;
+                    this.message = "Export failed. Please try again.";
+                } else {
+                    setTimeout(() => this.checkStatus(), 2000);
+                }
+            } catch (error) {
+                this.working = false;
+                this.message = "Unable to check export status.";
+            }
+        }
+    }
+});
+exportApp.mount("#booking-export");
+</script>
 {% endblock %}

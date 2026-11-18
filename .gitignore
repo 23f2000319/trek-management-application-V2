@@ -12,3 +12,6 @@ instance/exports/
 .idea/
 .DS_Store
 Thumbs.db
+celerybeat-schedule*
+*.log
+.pytest_cache/

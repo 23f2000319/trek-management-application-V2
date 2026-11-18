@@ -90,5 +90,19 @@
     Back to Dashboard
 </a>
 
+
+<hr>
+<h2>Completed Participants</h2>
+{% if completed_participants %}
+<table class="table table-bordered">
+<tr><th>Name</th><th>Age</th><th>Gender</th><th>Booking Date</th></tr>
+{% for p in completed_participants %}
+<tr><td>{{ p.participant_name }}</td><td>{{ p.participant_age }}</td><td>{{ p.participant_gender }}</td><td>{{ p.booking_date }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No completed participants yet.</p>
+{% endif %}
+
 {% endblock %}
 

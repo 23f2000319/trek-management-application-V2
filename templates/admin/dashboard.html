@@ -82,6 +82,8 @@
             <input type="date" name="end_date" required>
 
             <br><br>
+            <textarea class="form-control" name="instructions" placeholder="Trek instructions / meeting point / things to carry"></textarea>
+            <br>
 
             <button type="submit">Add Trek</button>
 
@@ -160,6 +162,11 @@
 
                     <br>
                     
+                    {% if trek.status == "Pending" %}
+                    <form action="/admin/approve-trek/{{ trek.id }}" method="POST">
+                        <button type="submit" class="btn btn-sm btn-success">Approve & Open</button>
+                    </form>
+                    {% endif %}
                     <a href="/admin/edit-trek/{{ trek.id }}">
                         Edit
                     </a>
@@ -189,6 +196,53 @@
 <hr>
 
 <div style="border:1px solid #ccc; padding:15px; margin-bottom:20px;">
+
+
+<hr>
+
+<div style="border:1px solid #ccc; padding:20px; margin-bottom:20px;">
+
+    <h2>Add New Trek Staff</h2>
+
+    <form method="POST" action="{{ url_for('admin.add_staff') }}">
+
+        <label>Full Name</label>
+        <input type="text"
+               name="name"
+               class="form-control"
+               placeholder="Enter staff name"
+               required>
+
+        <br>
+
+        <label>Email</label>
+        <input type="email"
+               name="email"
+               class="form-control"
+               placeholder="Enter staff email"
+               required>
+
+        <br>
+
+        <label>Password</label>
+        <input type="password"
+               name="password"
+               class="form-control"
+               placeholder="Minimum 8 characters"
+               minlength="8"
+               required>
+
+        <br>
+
+        <button type="submit" class="btn btn-primary">
+            Add Staff
+        </button>
+
+    </form>
+
+</div>
+
+<hr>
 
 <h2>Pending Staff Approval</h2>
 
